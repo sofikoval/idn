@@ -1,0 +1,100 @@
+#include <iostream>
+#include <vector>
+#include <numeric>   
+#include <algorithm> 
+#include <map>       
+#include <cmath>     
+#include <windows.h> 
+
+using namespace std;
+
+// Функція для обчислення середнього значення
+double getMean(const vector<double>& data) {
+    double sum = 0;
+    for (size_t i = 0; i < data.size(); i++) {
+        sum += data[i];
+    }
+    return sum / data.size();
+}
+
+// Функція для обчислення медіани
+double getMedian(vector<double> data) {
+    // Сортуємо копію масиву, щоб не змінювати оригінал
+    sort(data.begin(), data.end());
+    int n = data.size();
+
+    if (n % 2 == 0) {
+        return (data[n / 2 - 1] + data[n / 2]) / 2.0;
+    }
+    else {
+        return data[n / 2];
+    }
+}
+
+// Функція для обчислення моди
+void printMode(const vector<double>& data) {
+    map<double, int> frequencies;
+    for (size_t i = 0; i < data.size(); i++) {
+        frequencies[data[i]]++;
+    }
+
+    int maxCount = 0;
+    double modeVal = data[0];
+
+    for (map<double, int>::const_iterator it = frequencies.begin(); it != frequencies.end(); ++it) {
+        if (it->second > maxCount) {
+            maxCount = it->second;
+            modeVal = it->first;
+        }
+    }
+
+    if (maxCount > 1) {
+        cout << "Мода: " << modeVal << " (зустрічається " << maxCount << " разів)" << endl;
+    }
+    else {
+        cout << "Мода: немає моди (всі значення унікальні)" << endl;
+    }
+}
+
+// Функція для обчислення дисперсії
+double getVariance(const vector<double>& data, double mean) {
+    double varianceSum = 0;
+    int n = data.size();
+
+    for (int i = 0; i < n; i++) {
+        varianceSum += pow(data[i] - mean, 2);
+    }
+    return (n > 1) ? varianceSum / (n - 1) : 0;
+}
+
+int main() {
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+
+    int count;
+    cout << "Введіть кількість елементів: ";
+    cin >> count;
+
+    if (count <= 0) {
+        cout << "Кількість елементів має бути більшою за нуль!" << endl;
+        return 0;
+    }
+
+    vector<double> data(count);
+    cout << "Введіть " << count << " чисел через пробіл:" << endl;
+
+    for (int i = 0; i < count; i++) {
+        cin >> data[i];
+    }
+
+    // Виклик функцій та вивід результатів
+    double mean = getMean(data);
+
+   cout << "\n--- РЕЗУЛЬТАТИ АНАЛІЗУ ---" << endl;
+    cout << "Середнє значення: " << mean << endl;
+    cout << "Медіана: " << getMedian(data) << endl;
+    printMode(data);
+    cout << "Дисперсія (вибіркова): " << getVariance(data, mean) << endl;
+
+  return 0;
+}
